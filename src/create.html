@@ -6,8 +6,11 @@
     <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  </head>
-  <body style="margin: 0">
+  <style>
+#bw-welcome{position:fixed;inset:0;z-index:9999;background:#111720;color:#f5f7fa;display:grid;place-items:center;padding:24px;overflow:auto}
+#bw-welcome article{width:min(680px,100%);margin:auto}#bw-welcome h1{font-size:clamp(28px,5vw,48px);margin:0 0 12px}#bw-welcome p{line-height:1.6;color:#c5cfdb}#bw-welcome button{padding:16px 22px;font-size:17px;border-radius:10px;background:#e4b85c;color:#171717;border:0;cursor:pointer}#bw-welcome .bw-secondary{background:#303c4d;color:white}#bw-welcome ol{line-height:2;padding-left:24px}
+</style></head>
+  <body style="margin: 0"><section id="bw-welcome"><article><small>MOD SIMPLU · BORFAȘII WORLD</small><h1>Creează personajul tău 3D</h1><p>Încarcă un model din Mint și pregătește-l pentru animații și joc.</p><ol><li>Încarcă fișierul GLB</li><li>Retușează materialele</li><li>Pregătește și verifică scheletul</li><li>Alege animațiile</li><li>Exportă personajul</li></ol><button id="bw-start" type="button">Încarcă personajul GLB</button> <button id="bw-open" class="bw-secondary" type="button">Deschide editorul avansat</button><p><small>Motor 3D: Mesh2Motion. Poziționarea articulațiilor poate necesita ajustare manuală.</small></p></article></section>
     <script type="module" src="./CustomModelUploadBootstrap.ts"></script>
     <link href="./styles.css" rel="stylesheet" crossorigin="anonymous" />
     <link
