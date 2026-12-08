@@ -25,9 +25,22 @@ function installSimpleStudio(engine: Mesh2MotionEngine): void {
   const panel = document.createElement('section')
   panel.style.cssText = 'padding:12px;background:#202733;color:#fff;border-bottom:1px solid #596579;display:flex;flex-wrap:wrap;gap:8px;align-items:center'
   panel.innerHTML = '<strong>BORFAȘII • Mod simplu</strong><span id="bw-guide" role="status" style="flex:1;min-width:220px"></span><button id="bw-next" type="button">Continuă</button><button id="bw-retouch" type="button">Retuș materiale</button><button id="bw-advanced" type="button">Opțiuni avansate</button>'
+  panel.id = 'bw-toolbar'
   document.querySelector('nav')?.after(panel)
+  const css = document.createElement('style')
+  css.textContent = '#bw-toolbar{position:relative;z-index:20;box-sizing:border-box;width:100%;gap:8px!important} #bw-guide{flex-basis:100%!important;min-width:0!important} #bw-toolbar button{white-space:normal;flex:0 1 auto} #tool-panel{top:var(--bw-panel-top,140px)!important;height:calc(100dvh - var(--bw-panel-top,140px))!important;max-width:min(340px,48vw);z-index:5} nav{overflow-x:auto;overflow-y:hidden} nav>div{flex-shrink:0} #bw-toolbar button:disabled{opacity:.55} @media(max-width:650px){#bw-toolbar{padding:6px!important}#bw-toolbar button{font-size:12px;padding:7px}#tool-panel{max-width:48vw}}'
+  document.head.append(css)
+  const resize = () => document.documentElement.style.setProperty('--bw-panel-top', Math.ceil(panel.getBoundingClientRect().bottom)+'px')
+  new ResizeObserver(resize).observe(panel)
+  window.addEventListener('resize',resize)
+  resize()
+  const labels: Record<string,string> = {'rotate-model-x-button':'X','reset-model-position-button':'Resetează poziția','auto-align-model-button':'Aliniază la sol','analyze-model-link':'Analizează modelul','action_back_to_load_model':'‹ Înapoi','action_back_to_load_skeleton':'‹ Înapoi','load-model-button':'Încarcă'}
+  for(const [id,label] of Object.entries(labels)){const el=document.getElementById(id);if(el)el.textContent=label}
+  const rotateLabel=document.querySelector('#load-skeleton-tools > span > span')
+  if(rotateLabel)rotateLabel.textContent='Rotește personajul cu fața spre linia albastră'
+
   const editor = document.createElement('dialog')
-  editor.style.cssText = 'max-width:min(360px,90vw);background:#202733;color:white;border:1px solid #778899;border-radius:12px;padding:20px;position:fixed;right:12px;left:auto;top:100px;margin:0;z-index:9999'
+  editor.style.cssText = 'max-width:min(360px,90vw);background:#202733;color:white;border:1px solid #778899;border-radius:12px;padding:20px;position:fixed;right:auto;left:12px;top:var(--bw-panel-top,140px);margin:0;z-index:9999;max-height:calc(100dvh - var(--bw-panel-top,140px) - 24px);overflow:auto;box-sizing:border-box'
   editor.innerHTML = '<h3>Retușare și personalizare</h3><p>Modifică modelul înainte de schelet.</p>'+[['height','Înălțime',80,120,100],['width','Lățime corp',80,120,100],['depth','Grosime corp',80,120,100],['rough','Material mat',0,100,70],['metal','Metalizare',0,100,0],['light','Luminozitate',60,140,100]].map(([id,label,min,max,value])=>'<label style="display:block;margin:10px 0">'+label+' <input style="width:100%" id="bw-'+id+'" type="range" min="'+min+'" max="'+max+'" value="'+value+'"></label>').join('')+'<label>Culoare generală <input id="bw-tint" type="color" value="#ffffff"></label><p><button id="bw-auto">Retuș automat</button> <button id="bw-reset">Resetare</button></p><button id="bw-done">Aplică și închide</button>'
   document.body.append(editor)
   const navButton = document.createElement('button')
@@ -91,7 +104,8 @@ function installSimpleStudio(engine: Mesh2MotionEngine): void {
       const select = document.getElementById('skeleton-selection') as HTMLSelectElement | null
       const human = select && Array.from(select.options).find(o => /human/i.test(o.value+' '+o.text))
       if (select && human && select.value !== human.value) { select.value = human.value; select.dispatchEvent(new Event('change',{bubbles:true})) }
-      guide.textContent = 'Verifică scheletul Human și apasă Editează scheletul când este pregătit.'
+      guide.textContent = 'Schelet biped selectat. Verifică poziția și apasă Editează scheletul.'
+      if(select && human && select.value===human.value && !((document.getElementById('load-skeleton-button') as HTMLButtonElement|null)?.disabled)) click('load-skeleton-button')
       return
     }
     if (step === 'animations-export') {
@@ -114,6 +128,11 @@ function installSimpleStudio(engine: Mesh2MotionEngine): void {
     next.textContent = info?.[1] ?? 'Așteaptă'
     next.disabled = !info
     retouch.disabled = step !== 'load-skeleton'
+    navButton.disabled = step !== 'load-skeleton'
+    const title=document.getElementById('current-step-label')
+    const titles:Record<string,string>={'load-model':'Importă personaj','load-skeleton':'Pregătire schelet','edit-skeleton':'Potrivește articulațiile','weight-painting':'Verifică deformarea','animations-export':'Animații și export'}
+    if(title && titles[step])title.textContent=titles[step]
+    if(step==='load-skeleton'){const select=document.getElementById('skeleton-selection') as HTMLSelectElement|null;if(select){for(const option of Array.from(select.options)){if(!option.value)option.text='Alege scheletul';else if(/human/i.test(option.value))option.text='Human – personaj biped'}}}
     updateAdvanced()
   })
 }
