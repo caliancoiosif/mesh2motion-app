@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ro">
 <head>
-    <title style="display: none">Explore - Mesh2Motion</title>
+    <title>BORFAȘII 3D Studio | Mesh2Motion</title>
     <link rel="icon" type="image/png" href="./images/favicon.png"/>
     <link rel="shortcut icon" type="image/x-icon" href="./favicon.ico" />
     <meta charset="UTF-8">
@@ -26,14 +26,14 @@
             <a id="logo-branding" href="https://mesh2motion.org">
                 <img src="./images/mesh2motion.svg" width="130" alt="Mesh2Motion logo" />
             </a>
-            <span class="active-nav-item">Explore</span>
-            <a href="/create.html">Use Your Model</a>
-            <a href="/retarget/index.html">Use Your Rigged Model</a>
-            <a href="/composer/index.html">Remix</a>
+            <span class="active-nav-item">Animații</span>
+            <a href="/create.html">Importă personaj</a>
+            <a href="/retarget/index.html">Personaj cu schelet</a>
+            <a href="/composer/index.html">Combină animații</a>
         </div>
 
         <div style="display: inline-flex; align-items: center;">
-            <div id="top-nav-links-mount"></div>
+            <a href="https://rebuild-animal-world.borfasii-world.pages.dev/studio/">BORFAȘII 3D Studio</a><div id="top-nav-links-mount"></div>
         </div>
     </nav>
 
@@ -95,7 +95,7 @@
                 <!-- back to load skeleton -->
                  <div class="display: flex; gap: 0.5rem;">
                      <button class="no-style-button" id="action_back_to_load_skeleton" >&#x2039; Back</button>
-                     <button id="action_bind_pose" >Bind pose</button>
+                     <button id="action_bind_pose" >Atașează scheletul</button>
                  </div>
 
             </span>
@@ -110,9 +110,9 @@
                         <div class="pill-switch-group" aria-label="Animation view mode" style="margin: 0;">
                             <div class="pill-switch">
                                 <input type="radio" id="animation-view-library" name="animation-view-mode" value="library" checked />
-                                <label for="animation-view-library">Library</label>
+                                <label for="animation-view-library">Bibliotecă</label>
                                 <input type="radio" id="animation-view-selected" name="animation-view-mode" value="selected" />
-                                <label for="animation-view-selected">Selected</label>
+                                <label for="animation-view-selected">Selectate</label>
                             </div>
                         </div>
 
@@ -124,7 +124,7 @@
                     
                     <!-- Select all / Deselect all button and animation count -->
                     <div id="toggle-select-all-container">
-                        <button id="toggle-select-all-animations" class="secondary-button">Select All</button>
+                        <button id="toggle-select-all-animations" class="secondary-button">Selectează toate</button>
                         <button id="animation-tag-filter-button" class="secondary-button" data-tippy-content="Filter by tag" aria-label="Filter by tag" style="display: none">
                             <img src="images/icons/tag.svg" alt="" width="20" height="20" />
                             <span id="animation-tag-filter-count" style="display: none">0</span>
