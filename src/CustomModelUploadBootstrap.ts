@@ -13,6 +13,14 @@ export class CustomModelUploadBootstrap {
 const app = new CustomModelUploadBootstrap()
 
 function installSimpleStudio(engine: Mesh2MotionEngine): void {
+  const welcome = document.getElementById('bw-welcome')
+  document.getElementById('bw-start')?.addEventListener('click', () => {
+    if (welcome) welcome.style.display = 'none'
+    document.getElementById('model-upload')?.click()
+  })
+  document.getElementById('bw-open')?.addEventListener('click', () => {
+    if (welcome) welcome.style.display = 'none'
+  })
   const panel = document.createElement('section')
   panel.style.cssText = 'padding:12px;background:#202733;color:#fff;border-bottom:1px solid #596579;display:flex;flex-wrap:wrap;gap:8px;align-items:center'
   panel.innerHTML = '<strong>BORFAȘII • Mod simplu</strong><span id="bw-guide" role="status" style="flex:1;min-width:220px"></span><button id="bw-next" type="button">Continuă</button><button id="bw-retouch" type="button">Retuș materiale</button><button id="bw-advanced" type="button">Opțiuni avansate</button>'
