@@ -1,3 +1,4 @@
+import { Mesh, MeshStandardMaterial, Color } from 'three'
 import { Mesh2MotionEngine } from './Mesh2MotionEngine'
 
 export class CustomModelUploadBootstrap {
@@ -25,6 +26,41 @@ function installSimpleStudio(engine: Mesh2MotionEngine): void {
   panel.style.cssText = 'padding:12px;background:#202733;color:#fff;border-bottom:1px solid #596579;display:flex;flex-wrap:wrap;gap:8px;align-items:center'
   panel.innerHTML = '<strong>BORFAȘII • Mod simplu</strong><span id="bw-guide" role="status" style="flex:1;min-width:220px"></span><button id="bw-next" type="button">Continuă</button><button id="bw-retouch" type="button">Retuș materiale</button><button id="bw-advanced" type="button">Opțiuni avansate</button>'
   document.querySelector('nav')?.after(panel)
+  const editor = document.createElement('dialog')
+  editor.style.cssText = 'max-width:min(360px,90vw);background:#202733;color:white;border:1px solid #778899;border-radius:12px;padding:20px;position:fixed;right:12px;left:auto;top:100px;margin:0;z-index:9999'
+  editor.innerHTML = '<h3>Retușare și personalizare</h3><p>Modifică modelul înainte de schelet.</p>'+[['height','Înălțime',80,120,100],['width','Lățime corp',80,120,100],['depth','Grosime corp',80,120,100],['rough','Material mat',0,100,70],['metal','Metalizare',0,100,0],['light','Luminozitate',60,140,100]].map(([id,label,min,max,value])=>'<label style="display:block;margin:10px 0">'+label+' <input style="width:100%" id="bw-'+id+'" type="range" min="'+min+'" max="'+max+'" value="'+value+'"></label>').join('')+'<label>Culoare generală <input id="bw-tint" type="color" value="#ffffff"></label><p><button id="bw-auto">Retuș automat</button> <button id="bw-reset">Resetare</button></p><button id="bw-done">Aplică și închide</button>'
+  document.body.append(editor)
+  const navButton = document.createElement('button')
+  navButton.textContent = 'Retușare / Personalizare'
+  navButton.type = 'button'
+  document.querySelector('nav > div')?.append(navButton)
+  const originals = new Map<Mesh, {positions: Float32Array, materials: {mat:MeshStandardMaterial,color:Color,rough:number,metal:number}[]}>()
+  let currentModel: object | null = null
+  const get = (id:string) => editor.querySelector<HTMLInputElement>('#bw-'+id)!
+  const apply = () => {
+    if (String(engine.process_step) !== 'load-skeleton') return
+    const model = engine.load_model_step.model_meshes()
+    if (currentModel !== model) { originals.clear(); currentModel = model }
+    model.traverse(obj => {
+      if (!(obj as Mesh).isMesh) return
+      const mesh = obj as Mesh
+      if (!originals.has(mesh)) originals.set(mesh,{positions:new Float32Array(mesh.geometry.attributes.position.array),materials:(Array.isArray(mesh.material)?mesh.material:[mesh.material]).filter(m=>(m as MeshStandardMaterial).isMeshStandardMaterial).map(m=>{const mat=m as MeshStandardMaterial;return {mat,color:mat.color.clone(),rough:mat.roughness,metal:mat.metalness}})})
+    })
+    const tint = new Color(get('tint').value)
+    for (const [mesh,base] of originals) {
+      const p=mesh.geometry.attributes.position
+      for(let i=0;i<p.count;i++) p.setXYZ(i,base.positions[i*3]*Number(get('width').value)/100,base.positions[i*3+1]*Number(get('height').value)/100,base.positions[i*3+2]*Number(get('depth').value)/100)
+      p.needsUpdate=true; mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingBox();mesh.geometry.computeBoundingSphere()
+      for(const m of base.materials){m.mat.color.copy(m.color).multiply(tint).multiplyScalar(Number(get('light').value)/100);m.mat.roughness=Number(get('rough').value)/100;m.mat.metalness=Number(get('metal').value)/100;m.mat.needsUpdate=true}
+    }
+  }
+  editor.addEventListener('input',apply)
+  const openEditor=()=>{if(String(engine.process_step)!=='load-skeleton'){guide.textContent='Importă mai întâi un model sau revino la etapa de poziționare.';return} if(!editor.open)editor.show()}
+  navButton.onclick=openEditor
+  editor.querySelector<HTMLButtonElement>('#bw-done')!.onclick=()=>{apply();editor.close()}
+  editor.querySelector<HTMLButtonElement>('#bw-auto')!.onclick=()=>{get('rough').value='82';get('metal').value='0';get('light').value='110';apply()}
+  editor.querySelector<HTMLButtonElement>('#bw-reset')!.onclick=()=>{for(const id of ['height','width','depth','light'])get(id).value='100';get('tint').value='#ffffff';apply();for(const base of originals.values())for(const m of base.materials){m.mat.color.copy(m.color);m.mat.roughness=m.rough;m.mat.metalness=m.metal;m.mat.needsUpdate=true}}
+
   const guide = panel.querySelector<HTMLElement>('#bw-guide')!
   const next = panel.querySelector<HTMLButtonElement>('#bw-next')!
   const retouch = panel.querySelector<HTMLButtonElement>('#bw-retouch')!
@@ -66,19 +102,13 @@ function installSimpleStudio(engine: Mesh2MotionEngine): void {
     const action = messages[step]?.[2]
     if (action) click(action)
   }
-  retouch.onclick = () => {
-    if (String(engine.process_step) !== 'load-skeleton') return
-    for (const material of engine.load_model_step.models_material_list()) {
-      if ('roughness' in material && typeof material.roughness === 'number') material.roughness = Math.max(.45,material.roughness)
-      material.needsUpdate = true
-    }
-    guide.textContent = 'Retuș aplicat: materiale mai mate. Texturile originale sunt păstrate.'
-  }
+  retouch.onclick = openEditor
   let previous = ''
   engine.add_frame_listener(() => {
     const step = String(engine.process_step)
     if (step === previous) return
     previous = step
+    if (step !== 'load-skeleton' && editor.open) editor.close()
     const info = messages[step]
     guide.textContent = info?.[0] ?? 'Se procesează personajul…'
     next.textContent = info?.[1] ?? 'Așteaptă'
